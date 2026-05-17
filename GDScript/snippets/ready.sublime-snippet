@@ -1,0 +1,8 @@
+<snippet>
+    <content><![CDATA[func _ready() -> void:
+	$0
+]]></content>
+    <tabTrigger>ready</tabTrigger>
+    <scope>source.gdscript</scope>
+    <description>func _ready() -> void</description>
+</snippet>

@@ -1,0 +1,398 @@
+%YAML 1.2
+---
+# Reference: https://www.sublimetext.com/docs/syntax.html
+# Targets GDScript 2.0 (Godot 4) with backward compatibility for Godot 3 keywords.
+name: GDScript
+file_extensions:
+  - gd
+scope: source.gdscript
+version: 2
+
+variables:
+  identifier: '[A-Za-z_][A-Za-z_0-9]*'
+
+  # Control flow
+  control_keywords: 'if|elif|else|for|while|match|when|break|continue|pass|return'
+
+  # Declarations
+  declaration_keywords: 'var|const|enum|signal|class|class_name|extends|func'
+
+  # Modifiers (mix of Godot 3 / Godot 4)
+  modifier_keywords: 'static|tool|onready|export|setget|remote|master|puppet|remotesync|mastersync|puppetsync'
+
+  # Word operators
+  operator_keywords: 'and|or|not|in|is|as'
+
+  # Built-in language constants
+  value_keywords: 'null|true|false|self|super'
+
+  # Other reserved words
+  reserved_keywords: 'await|yield|breakpoint|preload|assert'
+
+  # Built-in types (Godot 4 + a few Godot 3 holdovers)
+  builtin_types: 'void|int|float|bool|String|StringName|NodePath|Variant|Vector2|Vector2i|Vector3|Vector3i|Vector4|Vector4i|Rect2|Rect2i|Transform2D|Transform3D|Plane|Quaternion|Quat|AABB|Basis|Color|RID|Object|Callable|Signal|Dictionary|Array|PackedByteArray|PackedInt32Array|PackedInt64Array|PackedFloat32Array|PackedFloat64Array|PackedStringArray|PackedVector2Array|PackedVector3Array|PackedVector4Array|PackedColorArray|Node|Node2D|Node3D|Resource|Reference|RefCounted|Spatial|Control|Container'
+
+  # Built-in language constants
+  builtin_constants: 'PI|TAU|INF|NAN'
+
+  # Built-in functions (subset that is widely useful; engine globals)
+  builtin_functions: 'abs|absf|absi|acos|acosh|asin|asinh|atan|atan2|atanh|bezier_derivative|bezier_interpolate|bytes_to_var|bytes_to_var_with_objects|ceil|ceilf|ceili|clamp|clampf|clampi|cos|cosh|cubic_interpolate|cubic_interpolate_angle|cubic_interpolate_in_time|db_to_linear|deg_to_rad|ease|error_string|exp|floor|floorf|floori|fmod|fposmod|hash|inverse_lerp|is_equal_approx|is_finite|is_inf|is_instance_id_valid|is_instance_valid|is_nan|is_same|is_zero_approx|lerp|lerp_angle|lerpf|linear_to_db|log|max|maxf|maxi|min|minf|mini|move_toward|nearest_po2|pingpong|posmod|pow|print|print_rich|print_verbose|printerr|printraw|prints|printt|push_error|push_warning|rad_to_deg|rand_from_seed|randf|randf_range|randfn|randi|randi_range|randomize|range|range_step_decimal|remap|rid_allocate_id|rid_from_int64|round|roundf|roundi|seed|sign|signf|signi|sin|sinh|smoothstep|snapped|snappedf|snappedi|sqrt|step_decimals|str|str_to_var|tan|tanh|type_string|typeof|var_to_bytes|var_to_bytes_with_objects|var_to_str|weakref|wrap|wrapf|wrapi|len|load|instance_from_id|get_stack|print_stack|Color8|ColorN|char|ord|sprintf|chr|emit_signal|connect|disconnect|is_connected'
+
+contexts:
+  main:
+    - include: statements
+
+  prototype:
+    - include: comments
+
+  statements:
+    - include: comments
+    - include: triple-strings
+    - include: annotations
+    - include: function-definition
+    - include: class-definition
+    - include: enum-definition
+    - include: signal-declaration
+    - include: variable-declaration
+    - include: keywords
+    - include: types
+    - include: language-constants
+    - include: strings
+    - include: numbers
+    - include: node-paths
+    - include: function-call
+    - include: operators
+    - include: punctuation
+    - include: identifiers
+
+  # ───────────────────────── Comments ─────────────────────────
+  comments:
+    # Documentation comments (Godot 4): start with ##
+    - match: '##'
+      scope: punctuation.definition.comment.documentation.gdscript
+      push:
+        - meta_scope: comment.line.documentation.gdscript
+        - match: \n
+          pop: true
+    # Regular line comments
+    - match: '#'
+      scope: punctuation.definition.comment.gdscript
+      push:
+        - meta_scope: comment.line.number-sign.gdscript
+        - match: \n
+          pop: true
+
+  # ──────────────────────── Strings ───────────────────────────
+  triple-strings:
+    - match: '"""'
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.triple.double.gdscript
+        - match: '"""'
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+        - match: '\\.'
+          scope: constant.character.escape.gdscript
+    - match: "'''"
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.triple.single.gdscript
+        - match: "'''"
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+        - match: '\\.'
+          scope: constant.character.escape.gdscript
+
+  strings:
+    # StringName literal: &"name"
+    - match: '&"'
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.double.stringname.gdscript
+        - match: '"'
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+        - match: '\\.'
+          scope: constant.character.escape.gdscript
+    # NodePath literal: ^"path"
+    - match: '\^"'
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.double.nodepath.gdscript
+        - match: '"'
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+        - match: '\\.'
+          scope: constant.character.escape.gdscript
+    # Raw string r"..."
+    - match: 'r"'
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.double.raw.gdscript
+        - match: '"'
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+    # Standard double-quoted
+    - match: '"'
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.double.gdscript
+        - match: '"'
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+        - match: '\\(?:[abfnrtv"''\\]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{6})'
+          scope: constant.character.escape.gdscript
+        - match: '\\.'
+          scope: invalid.illegal.unknown-escape.gdscript
+        - match: \n
+          scope: invalid.illegal.unclosed-string.gdscript
+          pop: true
+    # Standard single-quoted
+    - match: "'"
+      scope: punctuation.definition.string.begin.gdscript
+      push:
+        - meta_scope: string.quoted.single.gdscript
+        - match: "'"
+          scope: punctuation.definition.string.end.gdscript
+          pop: true
+        - match: '\\(?:[abfnrtv"''\\]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{6})'
+          scope: constant.character.escape.gdscript
+        - match: '\\.'
+          scope: invalid.illegal.unknown-escape.gdscript
+        - match: \n
+          scope: invalid.illegal.unclosed-string.gdscript
+          pop: true
+
+  # ───────────────────────── Numbers ──────────────────────────
+  numbers:
+    - match: '\b0x[0-9A-Fa-f_]+\b'
+      scope: constant.numeric.integer.hexadecimal.gdscript
+    - match: '\b0b[01_]+\b'
+      scope: constant.numeric.integer.binary.gdscript
+    - match: '\b\d[\d_]*\.\d[\d_]*(?:[eE][+-]?\d[\d_]*)?\b'
+      scope: constant.numeric.float.gdscript
+    - match: '\b\d[\d_]*[eE][+-]?\d[\d_]*\b'
+      scope: constant.numeric.float.gdscript
+    - match: '\b\d[\d_]*\b'
+      scope: constant.numeric.integer.decimal.gdscript
+
+  # ──────────────────────── Annotations ───────────────────────
+  # @tool, @onready, @export, @export_range(...), @rpc, etc.
+  annotations:
+    - match: '(@){{identifier}}'
+      scope: variable.annotation.gdscript
+      captures:
+        1: punctuation.definition.annotation.gdscript
+
+  # ─────────────────────── Node path sugar ────────────────────
+  # $Node, $Parent/Child, $"Quoted Name", %UniqueName
+  node-paths:
+    - match: '\$%?(?:{{identifier}}|"[^"\n]*")(?:/(?:{{identifier}}|"[^"\n]*"))*'
+      scope: variable.other.nodepath.gdscript
+    - match: '%{{identifier}}'
+      scope: variable.other.uniquename.gdscript
+
+  # ──────────────────────── Keywords ──────────────────────────
+  keywords:
+    - match: \b(?:{{control_keywords}})\b
+      scope: keyword.control.gdscript
+    - match: \b(?:{{reserved_keywords}})\b
+      scope: keyword.control.gdscript
+    - match: \b(?:{{operator_keywords}})\b
+      scope: keyword.operator.word.gdscript
+    - match: \b(?:{{modifier_keywords}})\b
+      scope: storage.modifier.gdscript
+
+  types:
+    - match: \b(?:{{builtin_types}})\b
+      scope: support.type.gdscript
+
+  language-constants:
+    - match: \b(?:{{value_keywords}})\b
+      scope: constant.language.gdscript
+    - match: \b(?:{{builtin_constants}})\b
+      scope: constant.language.gdscript
+
+  # ────────────────── Variable declarations ───────────────────
+  # var foo, var foo: Type, var foo := value, const BAR = 1
+  variable-declaration:
+    - match: \b(var|const)\s+({{identifier}})
+      captures:
+        1: storage.type.gdscript
+        2: variable.other.gdscript
+
+  # ────────────────── Signal declarations ─────────────────────
+  signal-declaration:
+    - match: \b(signal)\s+({{identifier}})
+      captures:
+        1: storage.type.signal.gdscript
+        2: entity.name.function.signal.gdscript
+
+  # ────────────────── Class / inheritance ─────────────────────
+  class-definition:
+    - match: \b(class_name)\s+({{identifier}})
+      captures:
+        1: storage.type.class.gdscript
+        2: entity.name.class.gdscript
+    - match: \b(class)\s+({{identifier}})
+      captures:
+        1: storage.type.class.gdscript
+        2: entity.name.class.gdscript
+    - match: \b(extends)\s+({{identifier}}(?:\.{{identifier}})*)
+      captures:
+        1: keyword.declaration.extends.gdscript
+        2: entity.other.inherited-class.gdscript
+
+  # ───────────────── Enum declarations ────────────────────────
+  enum-definition:
+    - match: \b(enum)\s+({{identifier}})?
+      captures:
+        1: storage.type.enum.gdscript
+        2: entity.name.enum.gdscript
+
+  # ─────────────────── Function definitions ───────────────────
+  function-definition:
+    - match: \b(static\s+)?(func)\b
+      captures:
+        1: storage.modifier.gdscript
+        2: storage.type.function.gdscript
+      push: function-name
+
+  function-name:
+    - meta_scope: meta.function.gdscript
+    - match: '({{identifier}})'
+      scope: entity.name.function.gdscript
+      set: function-signature
+    - match: '(?=\S)'
+      pop: true
+
+  function-signature:
+    - meta_scope: meta.function.gdscript
+    - match: '\('
+      scope: punctuation.section.parameters.begin.gdscript
+      set: function-parameters
+    - match: \n
+      pop: true
+    - include: comments
+
+  function-parameters:
+    - meta_scope: meta.function.parameters.gdscript
+    - match: '\)'
+      scope: punctuation.section.parameters.end.gdscript
+      set: function-return
+    - match: '({{identifier}})\s*(:)\s*({{identifier}}(?:\.{{identifier}})*)?'
+      captures:
+        1: variable.parameter.gdscript
+        2: punctuation.separator.annotation.gdscript
+        3: support.type.gdscript
+    - match: '({{identifier}})'
+      captures:
+        1: variable.parameter.gdscript
+    - match: ','
+      scope: punctuation.separator.parameters.gdscript
+    - match: ':='
+      scope: keyword.operator.assignment.inference.gdscript
+      push: function-parameter-default
+    - match: '='
+      scope: keyword.operator.assignment.gdscript
+      push: function-parameter-default
+    - include: comments
+    - include: strings
+    - include: numbers
+    - include: language-constants
+
+  function-parameter-default:
+    - match: '(?=[,)])'
+      pop: true
+    - include: strings
+    - include: triple-strings
+    - include: numbers
+    - include: language-constants
+    - include: types
+    - include: keywords
+    - include: function-call
+    - include: operators
+    - include: punctuation
+    - include: identifiers
+
+  function-return:
+    - meta_scope: meta.function.gdscript
+    - match: '->'
+      scope: punctuation.separator.annotation.return.gdscript
+      push:
+        - match: '({{identifier}}(?:\.{{identifier}})*)'
+          scope: support.type.gdscript
+          pop: true
+        - match: '(?=:)'
+          pop: true
+        - match: \n
+          pop: true
+    - match: ':'
+      scope: punctuation.section.function.begin.gdscript
+      pop: true
+    - match: \n
+      pop: true
+    - include: comments
+
+  # ─────────────────── Function calls ─────────────────────────
+  function-call:
+    - match: \b({{builtin_functions}})(?=\s*\()
+      scope: support.function.builtin.gdscript
+    - match: \b({{identifier}})(?=\s*\()
+      scope: variable.function.gdscript
+
+  # ───────────────────── Operators ────────────────────────────
+  operators:
+    - match: '->'
+      scope: keyword.operator.arrow.gdscript
+    - match: ':='
+      scope: keyword.operator.assignment.inference.gdscript
+    - match: '==|!=|<=|>=|<|>'
+      scope: keyword.operator.comparison.gdscript
+    - match: '\+=|-=|\*\*=|\*=|/=|%=|\|=|\&=|\^=|<<=|>>='
+      scope: keyword.operator.assignment.augmented.gdscript
+    - match: '\*\*|\+|-|\*|/|%'
+      scope: keyword.operator.arithmetic.gdscript
+    - match: '<<|>>|~|\&|\||\^'
+      scope: keyword.operator.bitwise.gdscript
+    - match: '!'
+      scope: keyword.operator.logical.gdscript
+    - match: '='
+      scope: keyword.operator.assignment.gdscript
+
+  # ─────────────────── Punctuation ────────────────────────────
+  punctuation:
+    - match: '\.\.'
+      scope: punctuation.accessor.range.gdscript
+    - match: '\.'
+      scope: punctuation.accessor.gdscript
+    - match: ','
+      scope: punctuation.separator.gdscript
+    - match: ':'
+      scope: punctuation.separator.annotation.gdscript
+    - match: ';'
+      scope: punctuation.terminator.gdscript
+    - match: '\('
+      scope: punctuation.section.parens.begin.gdscript
+    - match: '\)'
+      scope: punctuation.section.parens.end.gdscript
+    - match: '\['
+      scope: punctuation.section.brackets.begin.gdscript
+    - match: '\]'
+      scope: punctuation.section.brackets.end.gdscript
+    - match: '\{'
+      scope: punctuation.section.braces.begin.gdscript
+    - match: '\}'
+      scope: punctuation.section.braces.end.gdscript
+
+  # ─────────────────── Identifiers (fallback) ─────────────────
+  identifiers:
+    # SCREAMING_SNAKE_CASE → constants
+    - match: '\b[A-Z][A-Z0-9_]+\b'
+      scope: constant.other.gdscript
+    # PascalCase → classes / types
+    - match: '\b[A-Z][A-Za-z0-9_]*\b'
+      scope: support.class.gdscript
+    # Anything else → generic identifier
+    - match: '\b{{identifier}}\b'
+      scope: variable.other.gdscript

@@ -1,0 +1,8 @@
+<snippet>
+    <content><![CDATA[func _physics_process(delta: float) -> void:
+	$0
+]]></content>
+    <tabTrigger>physics</tabTrigger>
+    <scope>source.gdscript</scope>
+    <description>func _physics_process(delta) -> void</description>
+</snippet>
